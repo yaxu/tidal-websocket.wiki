@@ -27,38 +27,61 @@ client <-- server
 
 where `n` is the value of the current tick when the message was composed. This will not take account of network transmission time. 
 
+## typecheck
+
+```
+client --> server
+/typecheck x
+```
+
+where `x` is a Tidal pattern. This may include carriage returns, for example:
+
+```
+/typecheck sound "bd sn"
+  # vowel "{a e i o u}%1"
+```
+
+On successful type check:
+
+```
+client <-- server
+/typecheck ok t x
+```
+
+where `t` is the time (seconds since epoch in decimal) of evaluation and `x` is the pattern that was evaluated.
+
+On unsuccessful type check:
+
+```
+client <-- server
+/typecheck nok t x
+```
+
+where `t` is the time of failure and `x` is the error message from the compiler. (note that due to current
+internal limitations, there may be a slight delay before further `/typecheck` messages will be processed, in the meantime they will be queued).
+
 ## eval
+
+Eval works the same as typecheck, except the pattern is run by the server, i.e.:
 
 ```
 client --> server
 /eval x
 ```
 
-where `x` is a Tidal pattern. This may include carriage returns, for example:
-
-```
-/eval sound "bd sn"
-  # vowel "{a e i o u}%1"
-```
-
-On successful evaluation:
-
 ```
 client <-- server
 /eval ok t x
 ```
-
-where `t` is the time (seconds since epoch in decimal) of evaluation and `x` is the pattern that was evaluated.
-
-On unsuccessful evaluation:
 
 ```
 client <-- server
 /eval nok t x
 ```
 
-where `t` is the time of failure and `x` is the error message from the compiler. (note that due to current
-internal limitations, there may be a slight delay before further `/eval` messages will be processed, in the meantime they will be queued).
+Each client has a distinct tidal process running on the server. Sending a new pattern will replace the currently running one (but only if the pattern evaluates successfully). To have distinct patterns running concurrently, either use e.g. the tidal `stack` command, or open a separate connection.
+
+
 
 There are experimental commands concerning tempo:
 
