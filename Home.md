@@ -118,6 +118,40 @@ client <-- server
 ```
 Where `x` is the error from the compiler.
 
+## record
+
+`/record` works the same as typecheck, but renders the given pattern as audio and returns a relative path to the recorded file.
+
+```
+client --> server
+/record t x
+```
+
+where `t` is a number of cycles to record, and `x` is a Tidal pattern. This may include carriage returns, for example:
+
+```
+/record sound "bd sn"
+  # vowel "{a e i o u}%1"
+```
+
+On success:
+
+```
+client <-- server
+/record ok p
+```
+
+where `p` is a path to the recording.
+
+On unsuccess:
+
+```
+client <-- server
+/record nok x
+```
+
+where `x` is the error message from the compiler.
+
 ## Tempo
 
 Experimental commands concerning tempo, intended for use with `play`.
