@@ -1,4 +1,4 @@
-# Protocol desiderata
+# tidal-websocket RFC
 
 Default port: 9162
 
