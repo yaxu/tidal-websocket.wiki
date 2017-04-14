@@ -22,10 +22,10 @@ The client will then periodically receive
 
 ```
 client <-- server
-/bang n
+/bang n cps
 ```
 
-where `n` is the value of the current tick when the message was composed. This will not take account of network transmission time. 
+where `n` is the value of the current tick when the message was composed and `cps` is the current cycles per second value. This will not take account of network transmission time. 
 
 ## typecheck
 
@@ -101,30 +101,86 @@ client --> server
 /eval 0 3 x
 ```
 
+On success:
 
 ```
 client <-- server
-/eval ok t x
+/eval ok x
 ```
+
+Where `x` are the events in JSON format. (example to follow..)
+
+On error:
 
 ```
 client <-- server
-/play nok t x
+/play nok x
+```
+Where `x` is the error from the compiler.
+
+## Tempo
+
+Experimental commands concerning tempo, intended for use with `play`.
+
+### cps
+
+```
+client --> server
+/cps cps
 ```
 
-Each client has a distinct tidal process running on the server. Sending a new pattern will replace the currently running one (but only if the pattern evaluates successfully). To have distinct patterns running concurrently, either use e.g. the tidal `stack` command, or open a separate connection.
+Sets the tempo to cycles per second given by `cps`.
 
+```
+client <-- server
+/cps ok cps
+```
 
-There are experimental commands concerning tempo:
+where `cps` is the new cycles per second.
 
-* `/faster` speeds up the tempo, currently by `0.01` cycles per second.
-* `/slower` slows down the tempo, currently by `0.01` cycles per second.
-* `/nudge t` bumps the clock forward (or if negative number is given,
-  backwards) by `t` seconds, in effect changing the phase of the
-  cycle.
+### faster
 
-Please share reports of success / failure with Alex (yaxu) on the
-TOPLAP slack (https://toplap.org/toplap-on-slack/) or via email:
-alex@slab.org
+```
+client --> server
+/faster cps
+```
 
-Patches welcome.
+Speeds up the tempo by the delta given by `cps`.
+
+```
+client <-- server
+/faster ok cps
+```
+
+where `cps` is the new cycles per second.
+
+### slower
+
+```
+client --> server
+/slower cps
+```
+
+Slows down the tempo by the delta given by `cps`.
+
+```
+client <-- server
+/slower ok cps
+```
+
+where `cps` is the new cycles per second.
+
+### nudge
+
+```
+client --> server
+/nudge t
+```
+
+`/nudge t` bumps the clock forward (or if negative number is given, backwards) by `t` seconds, in effect changing the phase of the cycle.
+
+```
+client <-- server
+/nudge ok
+```
+
