@@ -45,29 +45,62 @@ On successful type check:
 
 ```
 client <-- server
-/typecheck ok t x
+/typecheck ok x
 ```
 
-where `t` is the time (seconds since epoch in decimal) of evaluation and `x` is the pattern that was evaluated.
+where `x` is the pattern that was evaluated.
 
 On unsuccessful type check:
 
 ```
 client <-- server
-/typecheck nok t x
+/typecheck nok x
 ```
 
-where `t` is the time of failure and `x` is the error message from the compiler. (note that due to current
+where `x` is the error message from the compiler. (note that due to current
 internal limitations, there may be a slight delay before further `/typecheck` messages will be processed, in the meantime they will be queued).
 
-## eval
+## play
 
-Eval works the same as typecheck, except the pattern is run by the server, i.e.:
+`/play` works the same as `/typecheck`, except the pattern is run by the server, i.e.:
 
 ```
 client --> server
-/eval x
+/play x
 ```
+
+```
+client <-- server
+/play ok t x
+```
+where `t` is the time (seconds since epoch in decimal) of evaluation and `x` is the pattern that is now playing.
+
+```
+client <-- server
+/play t nok x
+```
+
+where `t` is the time of failure and `x` is the error message from the compiler. (note that due to current
+internal limitations, on error there may be a slight delay before further `/play` messages will be processed, in the meantime they will be queued).
+
+Each client has a distinct tidal process running on the server. Sending a new pattern will replace the currently running one (but only if the pattern evaluates successfully). To have distinct patterns running concurrently, either use e.g. the tidal `stack` command, or open a separate connection.
+
+## eval
+
+`/eval` works the same as `/typecheck`, except the pattern is evaluated and the events in the pattern returned as JSON. e.g.:
+
+```
+client --> server
+/eval start end x
+```
+
+... where `start` and `end` is the timespan (in cycles) to evaluate, inclusive. E.g., to evaluate the first four cycles:
+
+```
+client --> server
+/eval 0 3 x
+```
+
 
 ```
 client <-- server
@@ -76,11 +109,10 @@ client <-- server
 
 ```
 client <-- server
-/eval nok t x
+/play nok t x
 ```
 
 Each client has a distinct tidal process running on the server. Sending a new pattern will replace the currently running one (but only if the pattern evaluates successfully). To have distinct patterns running concurrently, either use e.g. the tidal `stack` command, or open a separate connection.
-
 
 
 There are experimental commands concerning tempo:
