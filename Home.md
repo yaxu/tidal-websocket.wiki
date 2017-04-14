@@ -1,43 +1,64 @@
-# tidal-websocket
+# Protocol desiderata
 
-A websocket server for Tidal. Currently, you send it Tidal code, and
-it parses and runs it. Should be secure, but no promises! Released
-under the terms of GNU Public License 3.0.
+Default port: 9162
 
-This is a working prototype, the protocol is likely to change.
+## On connection
 
-Inspired by work of @d0kt0r0 et al on
-  https://github.com/d0kt0r0/extramuros
+```
+client <-- server
+/welcome n
+```
 
-# Protocol
+where `n` is an integer client id unique to the current server process.
 
-The sever currently listens on port 9162.
+## bang
 
-On connection the client should receive the message `/welcome n` where
-`n` is an integer unique to the current server process.
+```
+client --> server
+/wantbang
+```
 
-The client will then periodically receive the message `/bang n`, where
-`n` is the value of the current tick when the message was
-composed. This will not take account of network transmission time.
+The client will then periodically receive
 
-The client can send a message `/eval x` where `x` is a Tidal
-pattern. This may include carriage returns, for example:
+```
+client <-- server
+/bang n
+```
+
+where `n` is the value of the current tick when the message was composed. This will not take account of network transmission time. 
+
+## eval
+
+```
+client --> server
+/eval x
+```
+
+where `x` is a Tidal pattern. This may include carriage returns, for example:
 
 ```
 /eval sound "bd sn"
   # vowel "{a e i o u}%1"
 ```
 
-If the pattern evaluates successfully, the client will receive the
-message `/eval t x`, where `t` is the time (seconds since epoch in
-decimal) of evaluation and `x` is the pattern that was evaluated.
+On successful evaluation:
 
-If the pattern does not evaluate successfully, the client will receive
-the message `/error t x`, where `t` is the time of failure and `x` is
-the error message from the compiler. (note that due to current
-internal limitations, there may be a slight delay before further
-`/eval` messages will be processed, in the meantime they will be
-queued).
+```
+client <-- server
+/eval ok t x
+```
+
+where `t` is the time (seconds since epoch in decimal) of evaluation and `x` is the pattern that was evaluated.
+
+On unsuccessful evaluation:
+
+```
+client <-- server
+/eval nok t x
+```
+
+where `t` is the time of failure and `x` is the error message from the compiler. (note that due to current
+internal limitations, there may be a slight delay before further `/eval` messages will be processed, in the meantime they will be queued).
 
 There are experimental commands concerning tempo:
 
