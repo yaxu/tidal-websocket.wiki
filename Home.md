@@ -218,3 +218,16 @@ client <-- server
 /nudge ok
 ```
 
+## panic
+
+```
+client --> server
+/panic
+```
+
+`/panic` silences the pattern.
+
+```
+client <-- server
+/panic ok
+```
